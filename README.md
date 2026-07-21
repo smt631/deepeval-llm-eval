@@ -1,5 +1,7 @@
 # LLM 应用质量评估实战 · DeepEval
 
+![LLM Evaluations](https://github.com/smt631/deepeval-llm-eval/actions/workflows/llm-evals.yml/badge.svg)
+
 > 基于 **LLM-as-a-Judge** 思路，对大语言模型输出做自动化质量评估，并将评估流程接入 CI，实现「每次提交自动跑质量门禁」。
 
 ## 项目简介
@@ -31,8 +33,9 @@ phase-01-deepeval/
 ├── demo_hallucination.py       # Demo：检测客服编造退款政策
 ├── demo_faithfulness.py        # Demo：验证回答忠实于文档
 ├── demo_geval.py               # Demo：自定义「专业性」评估
+├── run_eval.py                 # 生成可视化 HTML 评估报告（CI 调用）
 ├── .env.example                # 密钥配置模板
-└── .github/workflows/llm-evals.yml  # CI：每次 push 自动评估
+└── .github/workflows/llm-evals.yml  # CI：每次 push 自动评估并上传报告
 
 ## 快速开始
 
@@ -48,6 +51,7 @@ cp .env.example .env
 
 pytest test_first.py -v          # 单用例
 pytest                           # 全部用例
+python run_eval.py               # 生成 evaluation_report.html 可视化报告
 
 ## 评估示例
 
@@ -71,8 +75,13 @@ professionalism = GEval(
 
 ## CI / 质量门禁
 
-每次 push 到仓库，GitHub Actions 自动安装依赖并运行全部评估（deepeval test run . --ci），评估不通过则 CI 标红，形成提交级质量门禁。密钥通过仓库 Settings → Secrets 中的 OPENAI_API_KEY 注入，不进代码。
+每次 push 到仓库，GitHub Actions 自动安装依赖并运行 `run_eval.py`，用 DeepSeek 作为评判模型完成全部评估，并生成一份 **HTML 评估报告** 作为 Artifact 自动上传。
 
+> 查看报告：进仓库 **Actions → 最新一次运行 → 右下角 Artifacts → evaluation-report**，下载 `evaluation_report.html` 用浏览器打开即可看到每个用例的分数、阈值与评判理由。
+
+报告中「客服退款（故意编造）」用例会被判定为幻觉（红），这是**刻意设计**用来演示检测能力的，其余用例均为通过。密钥通过仓库 Settings → Secrets 中的 `OPENAI_API_KEY` 注入，不进代码。
+
+```yaml
 # .github/workflows/llm-evals.yml
 name: LLM Evaluations
 on: [push, pull_request]
@@ -81,13 +90,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with: { python-version: '3.11' }
-      - run: pip install deepeval pytest
-      - run: deepeval test run . --ci
+      - run: pip install deepeval pytest python-dotenv
+      - run: python3 run_eval.py
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: https://api.deepseek.com/v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-report
+          path: evaluation_report.html
+```
 
 ## 关键设计点
 
