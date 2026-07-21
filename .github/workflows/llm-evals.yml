@@ -1,0 +1,23 @@
+# .github/workflows/llm-evals.yml — Day 7：CI 集成
+# 每次推送 phase-01-deepeval/** 变更时自动运行 LLM 评估
+name: LLM Evaluations
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install deepeval pytest
+      - name: Run LLM evaluations
+        run: deepeval test run . --ci
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: https://api.deepseek.com/v1

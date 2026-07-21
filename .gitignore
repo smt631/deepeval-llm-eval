@@ -1,0 +1,20 @@
+# ===== Python 缓存 / 打包 =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ===== 虚拟环境（约 168M，绝不入库） =====
+.venv/
+venv/
+
+# ===== 密钥（绝不上传） =====
+.env
+.env.*
+!.env.example
+
+# ===== DeepEval 本地缓存/配置 =====
+.deepeval/
+
+# ===== 测试缓存 / 系统文件 =====
+.pytest_cache/
+.DS_Store
