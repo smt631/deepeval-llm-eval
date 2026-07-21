@@ -1,5 +1,5 @@
-# .github/workflows/llm-evals.yml — Day 7：CI 集成
-# 每次推送 phase-01-deepeval/** 变更时自动运行 LLM 评估
+# .github/workflows/llm-evals.yml — CI：每次 push/PR 自动运行 LLM 评估
+# 用 DeepEval 评估 LLM 输出质量，并生成可下载的 HTML 评估报告（Artifact）。
 name: LLM Evaluations
 
 on:
@@ -11,13 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: pip install deepeval pytest
-      - name: Run LLM evaluations
-        run: pytest -v --tb=short
+        run: pip install deepeval pytest python-dotenv
+      - name: Run evaluations & generate report
+        run: python3 run_eval.py
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: https://api.deepseek.com/v1
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-report
+          path: evaluation_report.html

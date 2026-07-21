@@ -15,6 +15,9 @@ venv/
 # ===== DeepEval 本地缓存/配置 =====
 .deepeval/
 
+# ===== 生成的评估报告（由 run_eval.py 产出，CI 以 Artifact 形式上传） =====
+evaluation_report.html
+
 # ===== 测试缓存 / 系统文件 =====
 .pytest_cache/
 .DS_Store
